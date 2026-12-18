@@ -10,6 +10,7 @@ from datetime import datetime
 
 FILENAME = "emma_expenses.csv"  # or "personnal_expenses.csv"
 COLUMNS = ["date", "category", "description", "amount"]
+INCOME_FILENAME = "income.txt"  # holds a single number: the monthly income
 
 
 class Expense:
@@ -145,13 +146,57 @@ def add_expense():
     print(f"Expense of {expense.amount:.2f} EUR saved.\n")
 
 
+def read_income():
+    """Return the saved monthly income, or None if none was set yet."""
+    if not os.path.exists(INCOME_FILENAME):
+        return None
+
+    with open(INCOME_FILENAME, "r", encoding="utf-8") as file:
+        content = file.read().strip()
+
+    try:
+        return float(content)
+    except ValueError:
+        return None
+
+
+def save_income(amount):
+    """Write the monthly income in its file, replacing the previous value."""
+    with open(INCOME_FILENAME, "w", encoding="utf-8") as file:
+        file.write(f"{amount:.2f}")
+
+
+def set_income():
+    """Ask for the monthly income and save it."""
+    current = read_income()
+    if current is not None:
+        print(f"Current monthly income: {current:.2f} EUR")
+
+    # Same rule as for expenses: accept a comma as the decimal separator.
+    answer = input("Monthly income in euros: ").strip().replace(",", ".")
+
+    try:
+        amount = float(answer)
+    except ValueError:
+        print("Invalid amount, the income was not saved.\n")
+        return
+
+    if amount < 0:
+        print("The income cannot be negative, it was not saved.\n")
+        return
+
+    save_income(amount)
+    print(f"Monthly income of {amount:.2f} EUR saved.\n")
+
+
 def show_menu():
     """Display the available choices."""
     print("=== Expense tracker ===")
     print("1. Show history")
     print("2. Add an expense")
     print("3. Statistics")
-    print("4. Quit")
+    print("4. Set monthly income")
+    print("5. Quit")
 
 
 def main():
@@ -166,10 +211,12 @@ def main():
         elif choice == "3":
             show_statistics()
         elif choice == "4":
+            set_income()
+        elif choice == "5":
             print("See you soon!")
             break
         else:
-            print("Invalid choice, please enter a number between 1 and 4.\n")
+            print("Invalid choice, please enter a number between 1 and 5.\n")
 
 
 if __name__ == "__main__":
