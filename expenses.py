@@ -87,6 +87,42 @@ def show_history():
 
     print(f"\nTotal: {total:.2f} EUR over {len(expenses)} expense(s).\n")
 
+def show_statistics():
+    expenses = read_expenses()
+    if not expenses:
+        print("No expense saved yet, add one first.\n")
+        return
+    total = 0
+    months = set()
+    totals_by_category = {}
+
+    for expense in expenses:
+        total += expense.amount
+        months.add(expense.date[3:])
+        category = expense.category
+        totals_by_category[category] = totals_by_category.get(category, 0) + expense.amount  
+    month_count = len(months)
+    monthly_average = total / month_count
+
+    print("\n--- Statistics ---")
+    print(f"Total spent: {total:.2f} EUR")
+    print(f"Months covered: {month_count}")
+    print(f"Monthly average: {monthly_average:.2f} EUR\n")
+
+    header = f"{'Category':<20}{'Total':>12}{'Per month':>12}"
+    print(header)
+
+    sorted_totals = sorted(totals_by_category.items(), key=lambda item: item[1], reverse=True)
+
+    for category, category_total in sorted_totals:
+        category_average = category_total / month_count
+        print(f"{category:<20}{category_total:>12.2f}{category_average:>12.2f}")
+
+    print()
+
+
+
+
 
 def add_expense():
     """Ask for the details of an expense and append it to the CSV file."""
@@ -114,7 +150,8 @@ def show_menu():
     print("=== Expense tracker ===")
     print("1. Show history")
     print("2. Add an expense")
-    print("3. Quit")
+    print("3. Statistics")
+    print("4. Quit")
 
 
 def main():
@@ -127,10 +164,12 @@ def main():
         elif choice == "2":
             add_expense()
         elif choice == "3":
+            show_statistics()
+        elif choice == "4":
             print("See you soon!")
             break
         else:
-            print("Invalid choice, please enter a number between 1 and 3.\n")
+            print("Invalid choice, please enter a number between 1 and 4.\n")
 
 
 if __name__ == "__main__":
