@@ -5,8 +5,10 @@ year of expenses, so the statistics are meaningful from the first run.
 """
 
 import csv
-import os
 from datetime import datetime
+import math
+import os
+
 
 FILENAME = "emma_expenses.csv"  # or "personnal_expenses.csv"
 COLUMNS = ["date", "category", "description", "amount"]
@@ -117,7 +119,7 @@ def show_statistics():
 
     for category, category_total in sorted_totals:
         category_average = category_total / month_count
-        print(f"{category:<20}{category_total:>12.2f}{category_average:>12.2f}")
+        print(f"{category:<20}{category_total:>12}{category_average:>12}")
 
     print()
 
@@ -171,8 +173,6 @@ def set_income():
     current = read_income()
     if current is not None:
         print(f"Current monthly income: {current:.2f} EUR")
-
-    # Same rule as for expenses: accept a comma as the decimal separator.
     answer = input("Monthly income in euros: ").strip().replace(",", ".")
 
     try:
@@ -188,6 +188,64 @@ def set_income():
     save_income(amount)
     print(f"Monthly income of {amount:.2f} EUR saved.\n")
 
+def monthly_average_expenses():
+    expenses = read_expenses()
+
+    if not expenses:
+        return None
+
+    total = 0 
+    months = set()
+
+    for expense in expenses:
+        total += expense.amount
+        months.add(expense.date[3:])
+
+    return total / len(months)
+    
+def monthly_savings():
+    income = read_income()
+    if income is None:
+        print("No monthly income set yet, choose option 4 to add one.\n")
+        return None
+
+    average = monthly_average_expenses()
+    if average is None:
+        print("No expense saved yet, add one first.\n")
+        return None
+
+    return income - average
+
+def simulate_car_purchase():
+
+    savings = monthly_savings()
+    if savings is None:
+        return
+
+    if savings <= 0:
+        print(f"\nYour monthly savings are {savings:.2f} EUR: "
+              "you spend all your income, so the car cannot be financed.\n")
+        return
+
+    answer = input("Car price in euros: ").strip().replace(",", ".")
+
+    try:
+        price = float(answer)
+    except ValueError:
+        print("Invalid price.\n")
+        return
+
+    if price <= 0:
+        print("The price must be greater than 0.\n")
+        return
+
+    months_needed = math.ceil(price / savings)
+    years, months = divmod(months_needed, 12)
+
+    print("\n--- Car purchase simulation ---")
+    print(f"Car price: {price:.2f} EUR")
+    print(f"Monthly savings available: {savings:.2f} EUR")
+    print(f"Months needed: {months_needed}\n")
 
 def show_menu():
     """Display the available choices."""
@@ -196,7 +254,8 @@ def show_menu():
     print("2. Add an expense")
     print("3. Statistics")
     print("4. Set monthly income")
-    print("5. Quit")
+    print("5. Simulate car purchase")
+    print("6. Quit")
 
 
 def main():
@@ -213,6 +272,8 @@ def main():
         elif choice == "4":
             set_income()
         elif choice == "5":
+            simulate_car_purchase()
+        elif choice == "6":
             print("See you soon!")
             break
         else:
