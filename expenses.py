@@ -13,6 +13,7 @@ import os
 FILENAME = "emma_expenses.csv"  # or "personnal_expenses.csv"
 COLUMNS = ["date", "category", "description", "amount"]
 INCOME_FILENAME = "income.txt"  # holds a single number: the monthly income
+MAX_DEBT_RATIO = 0.35  # a loan payment cannot exceed 35 % of the income
 
 
 class Expense:
@@ -246,6 +247,73 @@ def simulate_car_purchase():
     print(f"Monthly savings available: {savings:.2f} EUR")
     print(f"Months needed: {months_needed}\n")
 
+def monthly_average_rent():
+    """Return the average amount spent on housing per month."""
+    expenses = read_expenses()
+
+    if not expenses:
+        return None
+
+    total = 0
+    months = set()
+
+    for expense in expenses:
+        months.add(expense.date[3:])
+        if expense.category == "housing":
+            total += expense.amount
+
+    return total / len(months)
+
+
+def borrowable_amount(payment, annual_rate, years):
+    """Return the loan that a monthly payment can repay (standard loan formula)."""
+    monthly_rate = annual_rate / 100 / 12
+    payment_count = years * 12
+
+    # Without interest the formula would divide by zero.
+    if monthly_rate == 0:
+        return payment * payment_count
+
+    return payment * (1 - (1 + monthly_rate) ** -payment_count) / monthly_rate
+
+
+def simulate_home_loan():
+    """Ask for a rate and a duration, then display the amount that can be borrowed."""
+    savings = monthly_savings()
+    if savings is None:
+        return
+
+    # The loan replaces the rent, so the rent can be used to repay it.
+    rent = monthly_average_rent()
+    debt_limit = read_income() * MAX_DEBT_RATIO
+    payment = min(rent + savings, debt_limit)
+
+    if payment <= 0:
+        print("\nYour budget leaves nothing to repay a loan.\n")
+        return
+
+    try:
+        rate_answer = input("Annual interest rate in %: ").strip().replace(",", ".")
+        annual_rate = float(rate_answer)
+        years = int(input("Loan duration in years: ").strip())
+    except ValueError:
+        print("Invalid rate or duration.\n")
+        return
+
+    if annual_rate < 0 or years <= 0:
+        print("The rate cannot be negative and the duration must be at least 1 year.\n")
+        return
+
+    amount = borrowable_amount(payment, annual_rate, years)
+
+    print("\n--- Home loan simulation ---")
+    print(f"Average monthly rent: {rent:.2f} EUR")
+    print(f"Monthly savings available: {savings:.2f} EUR")
+    print(f"35% debt limit: {debt_limit:.2f} EUR")
+    print(f"Maximum monthly payment: {payment:.2f} EUR")
+    print(f"Amount you can borrow: {amount:.2f} EUR\n")
+
+
 def show_menu():
     """Display the available choices."""
     print("=== Expense tracker ===")
@@ -254,7 +322,8 @@ def show_menu():
     print("3. Statistics")
     print("4. Set monthly income")
     print("5. Simulate car purchase")
-    print("6. Quit")
+    print("6. Simulate home loan")
+    print("7. Quit")
 
 
 def main():
@@ -273,10 +342,12 @@ def main():
         elif choice == "5":
             simulate_car_purchase()
         elif choice == "6":
+            simulate_home_loan()
+        elif choice == "7":
             print("See you soon!")
             break
         else:
-            print("Invalid choice, please enter a number between 1 and 6.\n")
+            print("Invalid choice, please enter a number between 1 and 7.\n")
 
 
 if __name__ == "__main__":
