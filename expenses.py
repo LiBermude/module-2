@@ -119,7 +119,7 @@ def show_statistics():
 
     for category, category_total in sorted_totals:
         category_average = category_total / month_count
-        print(f"{category:<20}{category_total:>12}{category_average:>12}")
+        print(f"{category:<20}{category_total:>12.2f}{category_average:>12.2f}")
 
     print()
 
@@ -240,7 +240,6 @@ def simulate_car_purchase():
         return
 
     months_needed = math.ceil(price / savings)
-    years, months = divmod(months_needed, 12)
 
     print("\n--- Car purchase simulation ---")
     print(f"Car price: {price:.2f} EUR")
@@ -277,7 +276,7 @@ def main():
             print("See you soon!")
             break
         else:
-            print("Invalid choice, please enter a number between 1 and 5.\n")
+            print("Invalid choice, please enter a number between 1 and 6.\n")
 
 
 if __name__ == "__main__":
