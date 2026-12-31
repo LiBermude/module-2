@@ -217,7 +217,7 @@ def monthly_savings():
 
 def simulate_car_purchase():
 
-    savings = monthly_savings()
+    savings: float = monthly_savings()
     if savings is None:
         return
 
