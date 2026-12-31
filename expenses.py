@@ -169,9 +169,9 @@ def save_income(amount):
 
 def set_income():
     """Ask for the monthly income and save it."""
-    current = read_income()
-    if current is not None:
-        print(f"Current monthly income: {current:.2f} EUR")
+    income = read_income()
+    if income is not None:
+        print(f"Current monthly income: {income:.2f} EUR")
     answer = input("Monthly income in euros: ").strip().replace(",", ".")
 
     try:
@@ -208,12 +208,12 @@ def monthly_savings():
         print("No monthly income set yet, choose option 4 to add one.\n")
         return None
 
-    average = monthly_average_expenses()
-    if average is None:
+    average_expenses = monthly_average_expenses()
+    if average_expenses is None:
         print("No expense saved yet, add one first.\n")
         return None
 
-    return income - average
+    return income - average_expenses
 
 def simulate_car_purchase():
 
