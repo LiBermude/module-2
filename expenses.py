@@ -91,6 +91,28 @@ def show_history():
 
     print(f"\nTotal: {total:.2f} EUR over {len(expenses)} expense(s).\n")
 
+
+def add_expense():
+    """Ask for the details of an expense and append it to the CSV file."""
+    category = input("Category (e.g. groceries, transport): ").strip()
+    description = input("Description: ").strip()
+
+    # In French a comma is used for decimals, but Python needs a dot.
+    answer = input("Amount in euros: ").strip().replace(",", ".")
+
+    try:
+        amount = float(answer)
+    except ValueError:
+        print("Invalid amount, the expense was not saved.\n")
+        return
+
+    today = datetime.now().strftime("%d/%m/%Y")
+    expense = Expense(today, category, description, amount)
+    save_expense(expense)
+
+    print(f"Expense of {expense.amount:.2f} EUR saved.\n")
+
+
 def show_statistics():
     expenses = read_expenses()
     if not expenses:
@@ -123,30 +145,6 @@ def show_statistics():
         print(f"{category:<20}{category_total:>12.2f}{category_average:>12.2f}")
 
     print()
-
-
-
-
-
-def add_expense():
-    """Ask for the details of an expense and append it to the CSV file."""
-    category = input("Category (e.g. groceries, transport): ").strip()
-    description = input("Description: ").strip()
-
-    # In French a comma is used for decimals, but Python needs a dot.
-    answer = input("Amount in euros: ").strip().replace(",", ".")
-
-    try:
-        amount = float(answer)
-    except ValueError:
-        print("Invalid amount, the expense was not saved.\n")
-        return
-
-    today = datetime.now().strftime("%d/%m/%Y")
-    expense = Expense(today, category, description, amount)
-    save_expense(expense)
-
-    print(f"Expense of {expense.amount:.2f} EUR saved.\n")
 
 
 def read_income():
@@ -301,7 +299,7 @@ def simulate_home_loan():
         return
 
     if annual_rate < 0 or years <= 0:
-        print("The rate cannot be negative and the duration must be at least 1 year.\n")
+        print("The rate cannot be negative or the duration must be at least 1 year.\n")
         return
 
     amount = borrowable_amount(payment, annual_rate, years)
